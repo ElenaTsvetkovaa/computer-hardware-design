@@ -25,10 +25,10 @@ module doubleSyncMem(
   input         clk,
   input  [7:0]  Wdata,
   input  [7:0]  Wdata1,
-  input  [3:0]  Addr,
-  input  [3:0]  Addr1,
-  output [7:0]  Rdata,
-  output [7:0]  Rdata1
+  input  [7:0]  Addr,
+  input  [7:0]  Addr1,
+  output reg [7:0]  Rdata,
+  output reg [7:0]  Rdata1
 );
 
     reg [7:0] SyncMem [0:15];
@@ -37,17 +37,15 @@ module doubleSyncMem(
     // Port 0
     always @(posedge clk) 
     begin
-    if (We) SyncMem[Addr] <= Wdata;
+      if (We) SyncMem[Addr] <= Wdata;
+      if (We1) SyncMem[Addr1] <= Wdata1;
     end
-  
-    assign Rdata = SyncMem[Addr];
 
-    // Port 1
-    always @(posedge clk) 
+  always @(posedge clk) 
     begin
-        if (We1) SyncMem[Addr1] <= Wdata1;
+       Rdata <= SyncMem[Addr];
+       Rdata1 <= SyncMem[Addr1];
+
     end
-  
-    assign Rdata1 = SyncMem[Addr1];
   
 endmodule
